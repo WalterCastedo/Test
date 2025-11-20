@@ -7,19 +7,19 @@
       name="viewport"
       content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
     />
-
     <style>
-      body {
+      html, body {
         font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
         margin: 0;
         padding: 12px;
         background: linear-gradient(to right, #f0f4f8, #d9e2ec);
         color: #333;
-        overflow-x: hidden; /* Evita scroll horizontal */
+        overflow: hidden; /* Evita scroll */
+        touch-action: none; /* Evita gestos táctiles predeterminados */
+        -ms-touch-action: none; /* Para IE/Edge antiguos */
       }
 
-      h1,
-      h2 {
+      h1, h2 {
         text-align: center;
         color: #0d3b66;
         margin-bottom: 16px;
@@ -29,8 +29,8 @@
         background: white;
         padding: 20px;
         border-radius: 15px;
-        width: 90%; /* Ocupa más ancho */
-        max-width: 600px; /* Ajusta según prefieras */
+        width: 90%;
+        max-width: 600px;
         margin: 16px auto;
         box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
         transition: transform 0.3s ease;
@@ -68,7 +68,7 @@
       #tinder-container {
         position: relative;
         width: 100%;
-        max-width: 500px; /* Más ancho */
+        max-width: 500px;
         height: 180px;
         margin: 20px auto;
         display: flex;
@@ -78,7 +78,7 @@
 
       .tinder-card {
         position: absolute;
-        width: 95%; /* Ocupa casi todo el contenedor */
+        width: 95%;
         height: 160px;
         background: #e9f1f7;
         border-radius: 12px;
@@ -90,13 +90,14 @@
         padding: 12px;
         user-select: none;
         box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
-        transition: transform 0.3s ease, opacity 0.3s ease,
-          background-color 0.3s ease;
+        transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease;
       }
+
       .tinder-card.appear {
         opacity: 1;
         transform: translateY(0);
       }
+
       .indicators {
         display: flex;
         justify-content: space-between;
@@ -105,27 +106,32 @@
         font-weight: bold;
         opacity: 0.8;
       }
+
       .indicators span {
         cursor: pointer;
         padding: 0 12px;
       }
+
       .hint {
         text-align: center;
         color: #0d3b66;
         font-size: 0.9rem;
         margin-bottom: 8px;
       }
+
       .counter {
         text-align: center;
         font-size: 0.95rem;
         margin-bottom: 6px;
         color: #094172;
       }
+
       #cargando {
         text-align: center;
         font-size: 1.5rem;
         color: #0d3b66;
       }
+
       @media (max-width: 600px) {
         .card {
           padding: 16px;
@@ -158,19 +164,9 @@
       <label>Colegio:</label><br />
       <input type="text" id="colegio" required /><br /><br />
       <label>Número de celular:</label><br />
-      <input
-        type="tel"
-        id="celular"
-        placeholder="Ej. 71234567"
-        required
-      /><br /><br />
+      <input type="tel" id="celular" placeholder="Ej. 71234567" required /><br /><br />
       <label>Carrera deseada:</label><br />
-      <input
-        type="text"
-        id="carrera_deseada"
-        placeholder="Ej. Derecho, Medicina, etc."
-        required
-      /><br /><br />
+      <input type="text" id="carrera_deseada" placeholder="Ej. Derecho, Medicina, etc." required /><br /><br />
       <button onclick="iniciarTest()">Iniciar Test</button>
     </div>
 
@@ -181,12 +177,10 @@
       </div>
       <div id="tinder-container"></div>
       <div class="indicators" id="indicators" style="display: none">
-        <span onclick="botonRespuesta(false)">❌ No</span
-        ><span onclick="botonRespuesta(true)">✅ Sí</span>
+        <span onclick="botonRespuesta(false)">❌ No</span>
+        <span onclick="botonRespuesta(true)">✅ Sí</span>
       </div>
-      <button type="button" onclick="prevQuestion()">
-        ⬅️ Pregunta anterior
-      </button>
+      <button type="button" onclick="prevQuestion()">⬅️ Pregunta anterior</button>
     </div>
 
     <div id="cargando" class="card" style="display: none">
@@ -203,6 +197,11 @@
     </div>
 
     <script>
+      // Bloquear scroll globalmente
+      document.body.addEventListener('touchmove', function(e){
+          e.preventDefault();
+      }, { passive: false });
+
       const preguntas = [
         "¿Te interesa entender cómo funciona el cuerpo humano?",
         "¿Te interesa la salud bucal?",
@@ -258,9 +257,7 @@
       const contadorEl = document.getElementById("contador");
 
       function actualizarContador() {
-        contadorEl.innerText = `Pregunta ${currentIndex + 1} de ${
-          preguntas.length
-        }`;
+        contadorEl.innerText = `Pregunta ${currentIndex + 1} de ${preguntas.length}`;
       }
 
       function iniciarTest() {
@@ -268,9 +265,7 @@
         const edad = document.getElementById("edad").value.trim();
         const colegio = document.getElementById("colegio").value.trim();
         const celular = document.getElementById("celular").value.trim();
-        const carreraDeseada = document
-          .getElementById("carrera_deseada")
-          .value.trim();
+        const carreraDeseada = document.getElementById("carrera_deseada").value.trim();
         if (!nombre || !edad || !colegio || !celular || !carreraDeseada) {
           alert("Completa todos los campos obligatorios.");
           return;
@@ -294,40 +289,37 @@
         card.innerText = preguntas[index];
         container.appendChild(card);
 
-        let offsetX = 0,
-          startX = 0;
+        let offsetX = 0, startX = 0;
         let isDragging = false;
-        const umbral = 120; // más desplazamiento necesario para considerar swipe
+        const umbral = 120;
 
         function actualizarColor() {
           if (offsetX > 0) {
-            // Desplazamiento a la derecha → verde
             const intensidad = Math.min(Math.abs(offsetX) / umbral, 1);
             card.style.backgroundColor = `rgba(0, 200, 0, ${intensidad})`;
           } else if (offsetX < 0) {
-            // Desplazamiento a la izquierda → rojo
             const intensidad = Math.min(Math.abs(offsetX) / umbral, 1);
             card.style.backgroundColor = `rgba(255, 0, 0, ${intensidad})`;
           } else {
-            // Centro
             card.style.backgroundColor = "#e9f1f7";
           }
         }
 
         card.addEventListener("touchstart", (e) => {
+          e.preventDefault();
           startX = e.touches[0].clientX;
           isDragging = true;
         });
         card.addEventListener("touchmove", (e) => {
           if (!isDragging) return;
+          e.preventDefault();
           const currentX = e.touches[0].clientX;
           offsetX = currentX - startX;
-          card.style.transform = `translateX(${offsetX}px) rotate(${
-            offsetX / 20
-          }deg)`;
+          card.style.transform = `translateX(${offsetX}px) rotate(${offsetX / 20}deg)`;
           actualizarColor();
         });
-        card.addEventListener("touchend", () => {
+        card.addEventListener("touchend", (e) => {
+          e.preventDefault();
           handleSwipe(card, offsetX);
           isDragging = false;
           card.style.backgroundColor = "#e9f1f7";
@@ -340,12 +332,10 @@
           if (!isDragging) return;
           const currentX = e.clientX;
           offsetX = currentX - startX;
-          card.style.transform = `translateX(${offsetX}px) rotate(${
-            offsetX / 20
-          }deg)`;
+          card.style.transform = `translateX(${offsetX}px) rotate(${offsetX / 20}deg)`;
           actualizarColor();
         });
-        document.addEventListener("mouseup", (e) => {
+        document.addEventListener("mouseup", () => {
           if (!isDragging) return;
           handleSwipe(card, offsetX);
           isDragging = false;
@@ -362,11 +352,10 @@
           } else {
             card.style.transition = "transform 0.3s ease";
             card.style.transform = "translateX(0) rotate(0)";
+            return;
           }
-          if (Math.abs(offset) >= umbral) {
-            currentIndex++;
-            crearTarjeta(currentIndex);
-          }
+          currentIndex++;
+          crearTarjeta(currentIndex);
         }
       }
 
@@ -393,53 +382,33 @@
       async function procesar() {
         document.getElementById("test").style.display = "none";
         document.getElementById("cargando").style.display = "block";
-        const conteo = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, G: 0, H: 0 };
-        for (const g in grupos)
-          grupos[g].forEach((i) => {
-            if (respuestas[i]) conteo[g]++;
-          });
-        const sorted = Object.entries(conteo).sort((a, b) => b[1] - a[1]);
+        const conteo = { A:0,B:0,C:0,D:0,E:0,F:0,G:0,H:0 };
+        for (const g in grupos) grupos[g].forEach(i => { if(respuestas[i]) conteo[g]++; });
+        const sorted = Object.entries(conteo).sort((a,b)=>b[1]-a[1]);
         const maxScore = sorted[0][1];
-        const recomendadas = sorted
-          .filter(([_, score]) => score === maxScore && score > 0)
-          .slice(0, 3)
-          .map(([k, _]) => carreras[k]);
-        const recomendacionArray =
-          recomendadas.length > 0 ? recomendadas : ["Sin recomendación clara"];
+        const recomendadas = sorted.filter(([_, score])=>score===maxScore && score>0).slice(0,3).map(([k,_])=>carreras[k]);
+        const recomendacionArray = recomendadas.length>0 ? recomendadas : ["Sin recomendación clara"];
         const data = {
           nombre: document.getElementById("nombre").value.trim(),
           edad: document.getElementById("edad").value.trim(),
           colegio: document.getElementById("colegio").value.trim(),
           celular: document.getElementById("celular").value.trim(),
-          carrera_deseada: document
-            .getElementById("carrera_deseada")
-            .value.trim(),
-          recomendacion: recomendacionArray,
+          carrera_deseada: document.getElementById("carrera_deseada").value.trim(),
+          recomendacion: recomendacionArray
         };
         try {
-          await fetch(
-            "https://script.google.com/macros/s/AKfycbyOw6_aisbZVK3A8j9EiZZ0AgoUAZzxfXw5AB-92DdncqGKfEJhDgGxTPfF7c0XjbLVbQ/exec",
-            {
-              method: "POST",
-              mode: "no-cors",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(data),
-            }
-          );
-          await new Promise((r) => setTimeout(r, 1200));
+          await fetch("https://script.google.com/macros/s/AKfycbyOw6_aisbZVK3A8j9EiZZ0AgoUAZzxfXw5AB-92DdncqGKfEJhDgGxTPfF7c0XjbLVbQ/exec", {
+            method: "POST",
+            mode: "no-cors",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(data)
+          });
+          await new Promise(r=>setTimeout(r,1200));
           document.getElementById("cargando").style.display = "none";
           document.getElementById("resultado").style.display = "block";
-          document.getElementById(
-            "carrera"
-          ).innerHTML = `Carrera(s) recomendada(s): <strong>${recomendacionArray.join(
-            " | "
-          )}</strong>`;
-          document.getElementById(
-            "detalle"
-          ).innerText = `Puntajes: ${Object.entries(conteo)
-            .map((kv) => kv.join(":"))
-            .join(" | ")}`;
-        } catch (err) {
+          document.getElementById("carrera").innerHTML = `Carrera(s) recomendada(s): <strong>${recomendacionArray.join(" | ")}</strong>`;
+          document.getElementById("detalle").innerText = `Puntajes: ${Object.entries(conteo).map(kv=>kv.join(":")).join(" | ")}`;
+        } catch(err){
           console.error("Error al guardar:", err);
           alert("⚠️ Ocurrió un error al enviar tus datos. Intenta nuevamente.");
           document.getElementById("cargando").style.display = "none";
